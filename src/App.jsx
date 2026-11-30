@@ -253,7 +253,7 @@ const App = () => {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>Ada's Task List</h1>
+        <h1>Ada&apos;s Task List</h1>
         <p>
           {taskCompleted.length} of {tasks.length} completed.
         </p>

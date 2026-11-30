@@ -12,9 +12,9 @@ dist
 dist-ssr
 *.local
 
-..nv
+.env
 .env.*
-!.env.development
+!.env.sample
 !.env.production
 
 # Editor directories and files
