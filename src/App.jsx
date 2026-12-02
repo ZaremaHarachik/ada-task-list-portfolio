@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import TaskList from './components/TaskList.jsx';
 import AddTask from './components/AddTask.jsx';
@@ -8,197 +7,224 @@ import ConfirmDialog from './components/ConfirmDialog.jsx';
 import './App.css';
 
 // Backend API URL
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL;
-
-// API requests
-const getAllTasksAPI = () => {
-  return axios.get(`${API_BASE_URL}/tasks`)
-    .then(response => response.data);
-};
-
-const addTaskAPI = (newTask) => {
-  return axios.post(`${API_BASE_URL}/tasks`, newTask)
-    .then(response => response.data);
-};
-
-const markCompleteAPI = (id) => {
-  return axios.patch(`${API_BASE_URL}/tasks/${id}/mark_complete`);
-};
-
-const markIncompleteAPI = (id) => {
-  return axios.patch(`${API_BASE_URL}/tasks/${id}/mark_incomplete`);
-};
-
-const deleteTaskAPI = (id) => {
-  return axios.delete(`${API_BASE_URL}/tasks/${id}`);
-};
+const kBaseUrl = import.meta.env.VITE_API_BASE_URL;
 
 // Convert backend task data to frontend format
-const convertFromAPI = (apiTask) => {
+const taskApiToJson = task => {
+  const {
+    description,
+    id,
+    is_complete: isComplete,
+    title,
+  } = task;
+
   return {
-    ...apiTask,
-    complete: !!apiTask.is_complete,
+    description,
+    id,
+    isComplete,
+    title,
   };
 };
 
+// Helper function to get all tasks
+const getTasksAsync = () => {
+  return axios.get(`${kBaseUrl}/tasks`)
+    .then(response => {
+      return response.data.map(taskApiToJson);
+    })
+    .catch(err => {
+      console.log(err);
+      throw new Error('error fetching tasks');
+    });
+};
+
+// Helper function to add a task
+const addTaskAsync = newTask => {
+  return axios.post(`${kBaseUrl}/tasks`, newTask)
+    .then(response => {
+      return taskApiToJson(response.data.task ?? response.data);
+    })
+    .catch(err => {
+      console.log(err);
+      throw new Error('error adding task');
+    });
+};
+
+// Helper function to update task completion
+const updateTaskAsync = (id, markComplete) => {
+  const endpoint = markComplete
+    ? 'mark_complete'
+    : 'mark_incomplete';
+
+  return axios.patch(`${kBaseUrl}/tasks/${id}/${endpoint}`)
+    .then(response => {
+      return taskApiToJson(response.data.task);
+    })
+    .catch(err => {
+      console.log(err);
+      throw new Error(`error updating task ${id}`);
+    });
+};
+
+// Helper function to delete a task
+const deleteTaskAsync = id => {
+  return axios.delete(`${kBaseUrl}/tasks/${id}`)
+    .catch(err => {
+      console.log(err);
+      throw new Error(`error deleting task ${id}`);
+    });
+};
+
 const App = () => {
-  // Main source of truth for all tasks
+  // Initialize task list
   const [tasks, setTasks] = useState([]);
 
-  // Track selected tasks
-  const [selectedIds, setSelectedIds] = useState([]);
+  // Track selected task IDs
+  const [selectedTaskIds, setSelectedTaskIds] = useState([]);
 
   // Track delete confirmation dialog
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  // Fetch all tasks from the database
-  const getAllTasks = () => {
-    return getAllTasksAPI()
-      .then(apiTasks => {
-        const convertedTasks = apiTasks.map(convertFromAPI);
-        setTasks(convertedTasks);
+  // Refresh tasks from the backend
+  const refreshTasks = () => {
+    return getTasksAsync()
+      .then(tasks => {
+        setTasks(tasks);
       })
-      .catch(error => {
-        console.error('Error fetching tasks:', error);
+      .catch(err => {
+        console.log(err.message);
       });
   };
 
-  // Fetch tasks when the app loads
+  // Fetch tasks when the component mounts
   useEffect(() => {
-    getAllTasks();
+    refreshTasks();
   }, []);
 
   // Add a new task
-  const handleAddTask = async (newTaskData) => {
-    try {
-      const createdTask = await addTaskAPI({
-        title: newTaskData.title,
-        description: newTaskData.description,
+  const addTask = newTaskData => {
+    return addTaskAsync({
+      title: newTaskData.title,
+      description: newTaskData.description,
+    })
+      .then(newTask => {
+        setTasks(oldTasks => [...oldTasks, newTask]);
+      })
+      .catch(err => {
+        console.log(err.message);
       });
-
-      const newTask = convertFromAPI(createdTask);
-
-      setTasks(previousTasks => [
-        ...previousTasks,
-        newTask,
-      ]);
-    } catch (error) {
-      console.error('Error adding task:', error);
-    }
   };
 
-  // Task counts
-  const taskCompleted = tasks.filter(task => task.complete);
-  const totalCount = tasks.length;
-  const selectedCount = selectedIds.length;
-
   // Select or deselect an individual task
-  const handleToogleSelect = (taskId) => {
-    setSelectedIds(prevSelectedIds =>
-      prevSelectedIds.includes(taskId)
-        ? prevSelectedIds.filter(id => id !== taskId)
-        : [...prevSelectedIds, taskId]
+  const toggleTaskSelection = taskId => {
+    setSelectedTaskIds(oldSelectedIds =>
+      oldSelectedIds.includes(taskId)
+        ? oldSelectedIds.filter(id => id !== taskId)
+        : [...oldSelectedIds, taskId]
     );
   };
 
   // Select or deselect all tasks
-  const handleToogleSelectAll = () => {
-    setSelectedIds(prevSelectedIds =>
-      prevSelectedIds.length === tasks.length
+  const toggleSelectAll = () => {
+    setSelectedTaskIds(oldSelectedIds =>
+      oldSelectedIds.length === tasks.length
         ? []
         : tasks.map(task => task.id)
     );
   };
 
   // Mark selected tasks as complete
-  const handleMarkComplete = async () => {
-    try {
-      const incompleteTasks = tasks.filter(
-        task => selectedIds.includes(task.id) && !task.complete
-      );
+  const completeSelectedTasks = () => {
+    const incompleteTasks = tasks.filter(
+      task => selectedTaskIds.includes(task.id) && !task.isComplete
+    );
 
-      await Promise.all(
-        incompleteTasks.map(task => markCompleteAPI(task.id))
-      );
+    return Promise.all(
+      incompleteTasks.map(task =>
+        updateTaskAsync(task.id, true)
+      )
+    )
+      .then(updatedTasks => {
+        setTasks(oldTasks =>
+          oldTasks.map(task => {
+            const updatedTask = updatedTasks.find(
+              updatedTask => updatedTask.id === task.id
+            );
 
-      setTasks(prevTasks =>
-        prevTasks.map(task =>
-          selectedIds.includes(task.id)
-            ? { ...task, complete: true }
-            : task
-        )
-      );
+            return updatedTask || task;
+          })
+        );
 
-      setSelectedIds([]);
-    } catch (error) {
-      console.error('Error marking selected tasks complete:', error);
-    }
+        setSelectedTaskIds([]);
+      })
+      .catch(err => {
+        console.log(err.message);
+        refreshTasks();
+      });
   };
 
-  // Delete selected tasks
-  const handleDeleteSelected = async () => {
-    try {
-      await Promise.all(
-        selectedIds.map(id => deleteTaskAPI(id))
-      );
-
-      setTasks(prevTasks =>
-        prevTasks.filter(task => !selectedIds.includes(task.id))
-      );
-
-      setSelectedIds([]);
-    } catch (error) {
-      console.error('Error deleting selected tasks:', error);
-    }
-  };
-
-  // Toggle individual task completion
-  const handleCompleteTask = async (taskId) => {
+  // Update an individual task's completion
+  const updateTask = taskId => {
     const task = tasks.find(task => task.id === taskId);
 
-    if (!task) return;
-
-    try {
-      if (task.complete) {
-        await markIncompleteAPI(taskId);
-      } else {
-        await markCompleteAPI(taskId);
-      }
-
-      setTasks(prevTasks =>
-        prevTasks.map(task =>
-          task.id === taskId
-            ? { ...task, complete: !task.complete }
-            : task
-        )
-      );
-    } catch (error) {
-      console.error('Error updating task completion:', error);
+    if (!task) {
+      return Promise.resolve();
     }
+
+    return updateTaskAsync(taskId, !task.isComplete)
+      .then(newTask => {
+        setTasks(oldTasks =>
+          oldTasks.map(task =>
+            task.id === newTask.id ? newTask : task
+          )
+        );
+      })
+      .catch(err => {
+        console.log(err.message);
+      });
   };
 
   // Delete an individual task
-  const handleDeleteTask = async (taskId) => {
-    try {
-      await deleteTaskAPI(taskId);
+  const deleteTask = taskId => {
+    return deleteTaskAsync(taskId)
+      .then(() => {
+        setTasks(oldTasks =>
+          oldTasks.filter(task => task.id !== taskId)
+        );
 
-      setTasks(prevTasks =>
-        prevTasks.filter(task => task.id !== taskId)
-      );
-
-      setSelectedIds(prevSelectedIds =>
-        prevSelectedIds.filter(id => id !== taskId)
-      );
-    } catch (error) {
-      console.error('Error deleting task:', error);
-    }
+        setSelectedTaskIds(oldSelectedIds =>
+          oldSelectedIds.filter(id => id !== taskId)
+        );
+      })
+      .catch(err => {
+        console.log(err.message);
+      });
   };
 
-  // Edit an individual task (currently local state only)
-  const handleEditTask = (taskId, updateFields) => {
-    setTasks(prevTasks =>
-      prevTasks.map(task =>
+  // Delete selected tasks
+  const deleteSelectedTasks = () => {
+    return Promise.all(
+      selectedTaskIds.map(id => deleteTaskAsync(id))
+    )
+      .then(() => {
+        setTasks(oldTasks =>
+          oldTasks.filter(
+            task => !selectedTaskIds.includes(task.id)
+          )
+        );
+
+        setSelectedTaskIds([]);
+      })
+      .catch(err => {
+        console.log(err.message);
+        refreshTasks();
+      });
+  };
+
+  // Edit an individual task (local state only)
+  const editTask = (taskId, updateFields) => {
+    setTasks(oldTasks =>
+      oldTasks.map(task =>
         task.id === taskId
           ? { ...task, ...updateFields }
           : task
@@ -207,32 +233,48 @@ const App = () => {
   };
 
   // Open delete confirmation for one task
-  const handleRequestDeleteTask = (taskId) => {
-    setPendingDelete({ type: 'single', taskId });
+  const requestDeleteTask = taskId => {
+    setPendingDelete({
+      type: 'single',
+      taskId,
+    });
   };
 
   // Open delete confirmation for selected tasks
-  const handleRequestDeleteSelected = () => {
-    setPendingDelete({ type: 'multiple' });
+  const requestDeleteSelected = () => {
+    setPendingDelete({
+      type: 'multiple',
+    });
   };
 
   // Confirm deletion
-  const handleConfirmDelete = async () => {
-    if (!pendingDelete) return;
-
-    if (pendingDelete.type === 'single') {
-      await handleDeleteTask(pendingDelete.taskId);
-    } else if (pendingDelete.type === 'multiple') {
-      await handleDeleteSelected();
+  const confirmDelete = () => {
+    if (!pendingDelete) {
+      return Promise.resolve();
     }
 
-    setPendingDelete(null);
+    const deletePromise =
+      pendingDelete.type === 'single'
+        ? deleteTask(pendingDelete.taskId)
+        : deleteSelectedTasks();
+
+    return deletePromise.then(() => {
+      setPendingDelete(null);
+    });
   };
 
   // Cancel deletion
-  const handleCancelDelete = () => {
+  const cancelDelete = () => {
     setPendingDelete(null);
   };
+
+  // Task counts
+  const completedTasks = tasks.filter(
+    task => task.isComplete
+  );
+
+  const totalCount = tasks.length;
+  const selectedCount = selectedTaskIds.length;
 
   // Find task for confirmation dialog
   const taskToBeDeleted =
@@ -255,7 +297,7 @@ const App = () => {
       <header className="App-header">
         <h1>Ada&apos;s Task List</h1>
         <p>
-          {taskCompleted.length} of {tasks.length} completed.
+          {completedTasks.length} of {totalCount} completed.
         </p>
       </header>
 
@@ -265,28 +307,28 @@ const App = () => {
         <SelectAll
           totalCount={totalCount}
           selectedCount={selectedCount}
-          onToggleSelectAll={handleToogleSelectAll}
-          onMarkComplete={handleMarkComplete}
-          onDeleteSelected={handleRequestDeleteSelected}
+          onToggleSelectAll={toggleSelectAll}
+          onMarkComplete={completeSelectedTasks}
+          onDeleteSelected={requestDeleteSelected}
         />
 
         <TaskList
           tasks={tasks}
-          selectedIds={selectedIds}
-          onToggleSelect={handleToogleSelect}
-          onCompleteTask={handleCompleteTask}
-          onDeleteTask={handleRequestDeleteTask}
-          onEditTask={handleEditTask}
+          selectedIds={selectedTaskIds}
+          onToggleSelect={toggleTaskSelection}
+          onCompleteTask={updateTask}
+          onDeleteTask={requestDeleteTask}
+          onEditTask={editTask}
         />
 
-        <AddTask onAddTask={handleAddTask} />
+        <AddTask onAddTask={addTask} />
 
         <ConfirmDialog
           isOpen={pendingDelete !== null}
           title={dialogTitle}
           message={dialogMessage}
-          onConfirm={handleConfirmDelete}
-          onCancel={handleCancelDelete}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
         />
       </main>
     </div>
