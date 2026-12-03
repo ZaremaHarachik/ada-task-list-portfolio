@@ -75,6 +75,15 @@ const deleteTaskAsync = id => {
     });
 };
 
+// Helper function to edit a task's title and description
+const editTaskAsync = (id, updateFields) => {
+  return axios.put(`${kBaseUrl}/tasks/${id}`, updateFields)
+    .catch(err => {
+      console.log(err);
+      throw new Error(`error editing task ${id}`);
+    });
+};
+
 const App = () => {
   // Initialize task list
   const [tasks, setTasks] = useState([]);
@@ -221,15 +230,21 @@ const App = () => {
       });
   };
 
-  // Edit an individual task (local state only)
+  // Edit an individual task
   const editTask = (taskId, updateFields) => {
-    setTasks(oldTasks =>
-      oldTasks.map(task =>
-        task.id === taskId
-          ? { ...task, ...updateFields }
-          : task
-      )
-    );
+    return editTaskAsync(taskId, updateFields)
+      .then(() => {
+        setTasks(oldTasks =>
+          oldTasks.map(task =>
+            task.id === taskId
+              ? { ...task, ...updateFields }
+              : task
+          )
+        );
+      })
+      .catch(err => {
+        console.log(err.message);
+      });
   };
 
   // Open delete confirmation for one task
