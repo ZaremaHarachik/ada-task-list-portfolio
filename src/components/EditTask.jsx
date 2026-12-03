@@ -19,9 +19,7 @@ function EditTask({ title, description, onSave, onCancel }) {
 
   return (
     <form className="task-details edit-task-form" onSubmit={handleSubmit}>
-      <div className="task-details-header">
-        <span className="edit-task-heading">Edit task</span>
-      </div>
+      <p className="task-meta">Edit task</p>
 
       <label className="edit-field">
         <span className="edit-label">Title</span>
@@ -45,10 +43,10 @@ function EditTask({ title, description, onSave, onCancel }) {
       </label>
 
       <div className="task-details-actions">
-        <button type="submit" className="btn-save">
+        <button type="submit" className="button">
           Save
         </button>
-        <button type="button" className="btn-secondary" onClick={onCancel}>
+        <button type="button" className="button" onClick={onCancel}>
           Cancel
         </button>
       </div>

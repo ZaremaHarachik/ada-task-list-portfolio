@@ -22,12 +22,12 @@ const ConfirmDialog = ({ isOpen, title, message, onCancel, onConfirm }) => {
         </p>
 
         <div className="confirm-actions">
-          <button type="button" className="btn-cancel" onClick={onCancel}>
+          <button type="button" className="btn-cancel button" onClick={onCancel}>
             Cancel
           </button>
           <button
             type="button"
-            className="btn-confirm-delete"
+            className="btn-confirm-delete button"
             onClick={onConfirm}
           >
             Delete

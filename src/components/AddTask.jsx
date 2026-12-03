@@ -44,17 +44,7 @@ const AddTask = ({ onAddTask }) => {
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
-
-      <label>Is Completed?</label>
-      <select
-        value={isComplete}
-        onChange={(event) => setIsComplete(event.target.value)}
-      >
-        <option value="false">No</option>
-        <option value="true">Yes</option>
-      </select>
-
-      <button type="submit">Add task</button>
+      <button type="submit" className="button">Add task</button>
     </form>
   );
 };

@@ -111,20 +111,20 @@ describe('Task', () => {
     expect(screen.getByText('Test Title')).toBeInTheDocument();
   });
 
-  test('Task has class "is-complete" if done is true', () => {
+  test('Task has class "tasks__item__toggle--completed" if done is true', () => {
     renderTask(true);
 
     expect(screen.getByText('Test Title')).toHaveClass(
-      'task-title',
-      'is-complete'
+      'tasks__item__toggle',
+      'tasks__item__toggle--completed'
     );
   });
 
-  test('Task does not have class "is-complete" if done is false', () => {
+  test('Task does not have class "tasks__item__toggle--completed" if done is false', () => {
     renderTask(false);
 
-    expect(screen.getByText('Test Title')).toHaveClass('task-title');
-    expect(screen.getByText('Test Title')).not.toHaveClass('is-complete');
+    expect(screen.getByText('Test Title')).toHaveClass('tasks__item__toggle');
+    expect(screen.getByText('Test Title')).not.toHaveClass('tasks__item__toggle--completed');
   });
 });
 

@@ -301,9 +301,7 @@ const App = () => {
         </p>
       </header>
 
-      <main className="main-content">
-        <h1>All Tasks</h1>
-
+      <main>
         <SelectAll
           totalCount={totalCount}
           selectedCount={selectedCount}

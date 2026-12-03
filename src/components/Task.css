@@ -1,214 +1,90 @@
-.task-card {
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
-  background-color: #efefef;
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
-}
-
-.task-card.is-selected {
-  border-color: #374151;
-  background-color: #e5e7eb;
-}
-
-.task-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.task-main {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+.tasks__item__toggle {
   cursor: pointer;
-  flex: 1;
-  min-width: 0; /* Prevents the task title from overflowing */
+  width: 100%;
+  text-align: left;
+  padding: 0.85em 2.25em 0.85em 1em;
+  background-color: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-.task-checkbox {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  cursor: pointer;
+.tasks__item {
+  display: flex;
+  align-items: top;
 }
 
-.task-title {
-  font-size: 1.2rem;
-  color: #374151;
+.tasks__item__toggle:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.15);
 }
 
-.task-title.is-complete {
+.tasks__item__toggle--completed {
   text-decoration: line-through;
-  color: #6b7280;
+  background-color: rgba(0, 128, 0, 0.15);
+  border-color: rgba(0, 128, 0, 0.2);
 }
 
-.task-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0; /* Prevents the action buttons from shrinking */
+button.tasks__item__remove {
+  top: 50%;
+  right: 0;
+  height: 100%;
+  /* transform: translateY(-50%); */
+  /* padding: 0.85em 2.25em 0.85em 1em; */
+  font-size: 100%;
+  margin: 0;
 }
 
-.done-badge {
-  background-color: #374151;
-  color: #ffffff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 6px;
+/* ------------------------------------------------------------------
+   Everything above is the Ada-C26 starter, unchanged.
+   Below: the same look extended to features the starter doesn't have.
+   ------------------------------------------------------------------ */
+
+main ul.tasks__list > li {
+  list-style: none;
 }
 
-.chevron-btn {
-  width: 28px;
-  height: 28px;
-  background: transparent;
-  border: none;
-  font-size: 1rem;
-  color: #4b5563;
+.tasks__item__select {
+  align-self: center;
+  margin: 0 0.75em 0 0;
   cursor: pointer;
-  padding: 0.25rem 0.4rem;
-  line-height: 1;
 }
 
-.delete-btn {
-  width: 35px;
-  height: 35px;
-  border: none;
-  border-radius: 8px;
-  background-color: #374151;
-  color: #ffffff;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+button.tasks__item__expand {
+  font-size: 100%;
+  margin: 0;
 }
 
-.delete-btn:hover {
-  background-color: #1f2937;
-}
-
-/* Expanded details panel */
 .task-details {
-  margin-top: 1rem;
-  margin-left: 2.25rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1.25rem;
-  background-color: #ffffff;
+  text-align: left;
+  padding: 0.85em 1em;
+  margin: 0 0 1rem 0;
+  background-color: rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 0;
 }
 
-.task-details-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.9rem;
+.task-details p {
+  margin-bottom: 0.75rem;
 }
 
 .task-meta {
-  font-size: 1rem;
-  color: #4b5563;
+  color: rgba(0, 0, 0, 0.6);
 }
 
-.task-description {
-  margin: 0 0 0.75rem;
-  font-size: 1.05rem;
-  color: #374151;
-  text-align: left;
-}
-
-.completed-timestamp {
-  margin: 0 0 1.25rem;
-  font-size: 0.95rem;
-  color: #4b5563;
-  text-align: left;
-}
-
-.task-details-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.btn-secondary {
-  background-color: #ffffff;
-  color: #111827;
-  border: 1px solid #9ca3af;
-  border-radius: 8px;
-  padding: 0.55rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-secondary:hover {
-  background-color: #f9fafb;
-}
-
-/* Edit task styles */
-.edit-task-heading {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #1f2937;
+.task-details-actions .button {
+  margin: 0 0.5rem 0 0;
 }
 
 .edit-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-
-.edit-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #1f2937;
-  text-align: left;
+  display: block;
+  margin-bottom: 0.75rem;
 }
 
 .edit-input,
 .edit-textarea {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid #9ca3af;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 1rem;
-  color: #111827;
-  background-color: #ffffff;
-}
-
-.edit-textarea {
-  resize: vertical;
-}
-
-.edit-input:focus,
-.edit-textarea:focus {
-  outline: none;
-  border-color: #374151;
-  box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.15);
-}
-
-.btn-save {
-  background-color: #262626;
-  color: #ffffff;
-  border: 1px solid #262626;
-  border-radius: 8px;
-  padding: 0.55rem 1.15rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-save:hover {
-  background-color: #111827;
+  padding: 0.5em;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background-color: #fefefe;
 }

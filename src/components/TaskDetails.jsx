@@ -12,11 +12,9 @@ const TaskDetails = ({
 
   return (
     <div className="task-details">
-      <div className="task-details-header">
-        <span className="task-meta">
-          Task #{id} · {isComplete ? 'Complete' : 'Incomplete'}
-        </span>
-      </div>
+      <p className="task-meta">
+        Task #{id} · {isComplete ? 'Complete' : 'Incomplete'}
+      </p>
 
       <p className="task-description">
         {description ? description : 'No description'}
@@ -29,12 +27,12 @@ const TaskDetails = ({
       <div className="task-details-actions">
         <button
           type="button"
-          className="btn-secondary"
+          className="button"
           onClick={() => onCompleteTask(id)}
         >
           {isComplete ? 'Undo completion' : 'Mark complete'}
         </button>
-        <button type="button" className="btn-secondary" onClick={onEdit}>
+        <button type="button" className="button" onClick={onEdit}>
           Edit
         </button>
       </div>

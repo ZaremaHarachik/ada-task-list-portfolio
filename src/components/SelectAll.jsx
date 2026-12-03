@@ -33,14 +33,14 @@ const SelectAll = ({
 
       <div className="select-all-actions">
         <button
-          className="mark-complete-button"
+          className="mark-complete-button button"
           onClick={onMarkComplete}
           disabled={!hasSelection}
         >
           Mark Complete
         </button>
         <button
-          className="delete-selected-button"
+          className="delete-selected-button button"
           onClick={onDeleteSelected}
           disabled={!hasSelection}
         >

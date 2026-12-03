@@ -19,10 +19,8 @@ const Task = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  const isCompleteClass = isComplete ? 'is-complete' : '';
-  const taskTitleClass = `task-title ${isCompleteClass}`;
+  const buttonClass = isComplete ? 'tasks__item__toggle--completed' : '';
   const isSelected = selectedIds.includes(id);
-  const taskCardClass = isSelected ? 'task-card is-selected' : 'task-card';
 
   const handleSave = (updateFields) => {
     onEditTask(id, updateFields);
@@ -37,40 +35,38 @@ const Task = ({
   };
 
   return (
-    <article className={taskCardClass}>
-      <div className="task-row">
-        <label className="task-main">
-          <input
-            type="checkbox"
-            className="task-checkbox"
-            checked={isSelected}
-            onChange={() => onToggleSelect(id)}
-          />
-          <span className={taskTitleClass}>{title}</span>
-        </label>
-
-        <div className="task-actions">
-          {isComplete && <span className="done-badge">Done</span>}
-
-          <button
-            type="button"
-            className="chevron-btn"
-            aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Collapse task' : 'Expand task'}
-            onClick={handleToggleExpand}
-          >
-            {isExpanded ? '^' : 'v'}
-          </button>
-
-          <button
-            type="button"
-            className="delete-btn"
-            aria-label={`Delete ${title}`}
-            onClick={() => onDeleteTask(id)}
-          >
-            x
-          </button>
-        </div>
+    <li>
+      <div className="tasks__item">
+        <input
+          type="checkbox"
+          className="tasks__item__select"
+          aria-label={`Select ${title}`}
+          checked={isSelected}
+          onChange={() => onToggleSelect(id)}
+        />
+        <button
+          className={`tasks__item__toggle ${buttonClass}`}
+          onClick={() => onCompleteTask(id)}
+        >
+          {title}
+        </button>
+        <button
+          type="button"
+          className="tasks__item__expand button"
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? 'Collapse task' : 'Expand task'}
+          onClick={handleToggleExpand}
+        >
+          {isExpanded ? '^' : 'v'}
+        </button>
+        <button
+          type="button"
+          className="tasks__item__remove button"
+          aria-label={`Delete ${title}`}
+          onClick={() => onDeleteTask(id)}
+        >
+          x
+        </button>
       </div>
 
       {isExpanded &&
@@ -90,7 +86,7 @@ const Task = ({
             onEdit={() => setIsEditing(true)}
           />
         ))}
-    </article>
+    </li>
   );
 };
 
