@@ -10,5 +10,5 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.js']
   },
-  base: '/task-list-front-end/',
+  base: '/ada-task-list-portfolio/',
 })
